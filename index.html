@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEIC Tycoon | 衝刺 800 分</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #818cf8;
+            --accent: #f59e0b;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header Area */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem;
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Main Layout */
+        main {
+            flex: 1;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            width: 100%;
+        }
+
+        /* Topic Grid */
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .topic-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 5px solid var(--primary);
+            text-align: center;
+        }
+
+        .topic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .topic-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        /* Quiz Area */
+        .quiz-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-badge {
+            background-color: var(--accent);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            margin: 1.5rem 0;
+            line-height: 1.6;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background-color: #f0f9ff;
+        }
+
+        .option-btn.correct {
+            background-color: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .option-btn.wrong {
+            background-color: var(--error);
+            color: white;
+            border-color: var(--error);
+        }
+
+        /* Feedback Section */
+        .feedback {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: #f8fafc;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+            display: none;
+        }
+
+        .next-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1rem;
+            font-weight: bold;
+            float: right;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background-color: #e5e7eb;
+            border-radius: 10px;
+            margin-top: 2rem;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>TOEIC Tycoon 🚀</h1>
+        <p>從實習生晉升到執行長，目標 800 分！</p>
+        
+        <div class="stats-bar">
+            <span>🏆 頭銜: <strong id="user-rank">實習生</strong></span>
+            <span>⭐ XP: <strong id="user-xp">0</strong></span>
+            <span>🔥 連續登入: <strong>3 天</strong></span>
+        </div>
+    </header>
+
+    
+
+    <main>
+        <div id="topic-selection">
+            <h2 style="margin-bottom: 1rem;">選擇今日挑戰主題</h2>
+            <div class="topic-grid">
+                <div class="topic-card" onclick="startQuiz('meetings')">
+                    <span class="topic-icon">🤝</span>
+                    <h3>商務會議</h3>
+                    <p>Agenda, Minutes, Proposal</p>
+                </div>
+                <div class="topic-card" onclick="startQuiz('travel')">
+                    <span class="topic-icon">✈️</span>
+                    <h3>差旅與交通</h3>
+                    <p>Itinerary, Delay, Boarding</p>
+                </div>
+                <div class="topic-card" onclick="startQuiz('hr')">
+                    <span class="topic-icon">👔</span>
+                    <h3>人事與求職</h3>
+                    <p>Recruit, Salary, Candidate</p>
+                </div>
+                <div class="topic-card" onclick="startQuiz('general')">
+                    <span class="topic-icon">📧</span>
+                    <h3>一般辦公室</h3>
+                    <p>Supply, Maintenance, Memo</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="quiz-area" class="quiz-container">
+            <button onclick="goBack()" style="background:none; border:none; cursor:pointer; color:#6b7280; margin-bottom:1rem;">← 返回主題</button>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="question-badge" id="q-category">Part 5: 文法</span>
+                <span style="color:#6b7280; font-size:0.9rem;">Q <span id="current-q">1</span>/5</span>
+            </div>
+
+            <p class="question-text" id="q-text">題目載入中...</p>
+
+            <div class="options-grid" id="options-container">
+                </div>
+
+            <div class="feedback" id="feedback-box">
+                <h4 style="margin:0 0 0.5rem 0;">解析：</h4>
+                <p id="explanation-text" style="margin:0; font-size: 0.95rem; color: #4b5563;"></p>
+                <button class="next-btn" onclick="nextQuestion()">下一題</button>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-fill" id="progress-bar"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 模擬題庫數據 (TOEIC Part 5 & 6 風格)
+        const database = {
+            meetings: [
+                {
+                    q: "The board of directors _____ the annual budget proposal during yesterday's meeting.",
+                    options: ["approve", "approves", "approved", "approving"],
+                    correct: 2, // Index of correct answer
+                    explanation: "關鍵字是 'yesterday'，表示過去式。主詞是 The board (單數)，應選過去式動詞 approved。"
+                },
+                {
+                    q: "Unless we _____ an alternative supplier, production will be halted.",
+                    options: ["find", "found", "finding", "will find"],
+                    correct: 0,
+                    explanation: "這是條件句 (Conditionals)。Unless 引導的副詞子句用現在式表示未來可能發生的狀況。故選 find。"
+                }
+            ],
+            travel: [
+                {
+                    q: "Passengers are reminded to check their _____ before leaving the aircraft.",
+                    options: ["belongings", "belongs", "belonged", "belonging"],
+                    correct: 0,
+                    explanation: "their 是所有格，後面須接名詞。belongings (隨身財物) 是名詞，符合句意。"
+                },
+                {
+                    q: "Due to inclement weather, the flight to Tokyo has been _____ delayed.",
+                    options: ["indefinite", "indefinitely", "indefiniteness", "define"],
+                    correct: 1,
+                    explanation: "修飾動詞 delayed 需要用副詞。indefinitely (無限期地) 是正確選項。"
+                }
+            ],
+            hr: [
+                {
+                    q: "Mr. Tanaka is a highly _____ candidate for the marketing manager position.",
+                    options: ["qualify", "qualified", "qualification", "qualifying"],
+                    correct: 1,
+                    explanation: "is ... candidate 之間需要形容詞修飾 candidate。qualified (有資格的、勝任的) 是正確形容詞。"
+                }
+            ],
+            general: [
+                {
+                    q: "Please _____ the attached document for the meeting agenda.",
+                    options: ["review", "reviews", "reviewing", "reviewer"],
+                    correct: 0,
+                    explanation: "祈使句 (Imperative Sentence) 以原形動詞開頭。Please 後面接原形動詞 review。"
+                }
+            ]
+        };
+
+        let currentTopic = '';
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let userXP = 0;
+
+        // 啟動測驗
+        function startQuiz(topic) {
+            currentTopic = topic;
+            // 混合並隨機選取題目 (這裡為了演示，直接取用對應類別)
+            currentQuestions = database[topic] || database['meetings']; 
+            currentIndex = 0;
+            
+            document.getElementById('topic-selection').style.display = 'none';
+            document.getElementById('quiz-area').style.display = 'block';
+            
+            loadQuestion();
+        }
+
+        // 載入題目
+        function loadQuestion() {
+            const qData = currentQuestions[currentIndex];
+            document.getElementById('q-text').innerText = qData.q;
+            document.getElementById('current-q').innerText = currentIndex + 1;
+            document.getElementById('feedback-box').style.display = 'none';
+            
+            const optionsDiv = document.getElementById('options-container');
+            optionsDiv.innerHTML = ''; // 清空舊選項
+
+            qData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsDiv.appendChild(btn);
+            });
+
+            // 更新進度條
+            const progress = (currentIndex / currentQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+
+        // 檢查答案
+        function checkAnswer(selectedIndex, btnElement) {
+            // 鎖定所有按鈕防止重複點擊
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(btn => btn.disabled = true);
+
+            const qData = currentQuestions[currentIndex];
+            const isCorrect = selectedIndex === qData.correct;
+
+            if (isCorrect) {
+                btnElement.classList.add('correct');
+                userXP += 20;
+                updateStats();
+            } else {
+                btnElement.classList.add('wrong');
+                // 顯示正確答案
+                allBtns[qData.correct].classList.add('correct');
+            }
+
+            // 顯示解析
+            document.getElementById('explanation-text').innerText = (isCorrect ? "✅ 正確！" : "❌ 可惜了！") + " " + qData.explanation;
+            document.getElementById('feedback-box').style.display = 'block';
+        }
+
+        // 下一題
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                alert(`恭喜完成！本單元獲得 XP: ${userXP}`);
+                goBack();
+            }
+        }
+
+        // 更新數據
+        function updateStats() {
+            document.getElementById('user-xp').innerText = userXP;
+            // 簡單的晉升邏輯
+            const rankEl = document.getElementById('user-rank');
+            if (userXP > 100) rankEl.innerText = "專員";
+            if (userXP > 300) rankEl.innerText = "經理";
+            if (userXP > 500) rankEl.innerText = "總監";
+        }
+
+        // 返回主選單
+        function goBack() {
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('topic-selection').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
